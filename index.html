@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOOMER - Vanguard Protected</title>
+    <style>
+        body { background: #111; color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        #giris-ekrani { background: #222; padding: 30px; border: 2px solid #ff0000; border-radius: 15px; text-align: center; box-shadow: 0 0 20px rgba(255,0,0,0.5); width: 320px; }
+        input { width: 90%; padding: 12px; margin: 15px 0; border-radius: 5px; border: none; font-size: 16px; }
+        button { background: #ff0000; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 16px; }
+        button:hover { background: #cc0000; }
+        #hata { color: #ff4444; font-size: 14px; margin-top: 10px; display: none; font-weight: bold; }
+        .ban-ekrani { background: black; color: red; text-align: center; padding: 50px; border: 5px solid red; }
+    </style>
+</head>
+<body>
+
+<div id="giris-ekrani">
+    <h1 style="color: #ff0000; margin-bottom: 5px;">BOOMER</h1>
+    <p style="font-size: 12px; color: #888;">VANGUARD SİSTEMİ AKTİF</p>
+    
+    <input type="text" id="oyuncu-adi" placeholder="Savaşçı Adını Gir..." maxlength="15">
+    <div id="hata"></div>
+    <button onclick="sistemeGirisYap()">SAVAŞA KATIL</button>
+</div>
+
+<script>
+    // ARAS, YASAKLI KELİMELERİ BURAYA EKLE
+    const yasakliKelimeler = ["mal", "salak", "admin", "piç"]; 
+    let deneme = 0;
+
+    function sistemeGirisYap() {
+        const isimInput = document.getElementById('oyuncu-adi');
+        const isim = isimInput.value.toLowerCase().trim();
+        const hataBox = document.getElementById('hata');
+
+        // 1. ÖNCE BAN KONTROLÜ (5 GÜN)
+        const banli Mi = localStorage.getItem('boomer_ban');
+        if (banliMi && new Date().getTime() < banliMi) {
+            const kalan = Math.ceil((banliMi - new Date().getTime()) / (1000 * 60 * 60 * 24));
+            document.body.innerHTML = `<div class="ban-ekrani"><h1>ERİŞİM ENGELLENDİ</h1><p>İsimde küfür tespit edildi.</p><h2>KALAN SÜRE: ${kalan} GÜN</h2></div>`;
+            return;
+        }
+
+        // 2. BOŞ İSİM KONTROLÜ (Banlama, sadece uyar)
+        if (isim === "") {
+            hataBox.innerText = "Lütfen bir isim yaz!";
+            hataBox.style.display = "block";
+            return;
+        }
+
+        // 3. KÜFÜR KONTROLÜ
+        let kufu Tespit = false;
+        yasakliKelimeler.forEach(kelime => {
+            if (isim.includes(kelime)) kufuTespit = true;
+        });
+
+        if (kufuTespit) {
+            deneme++;
+            if (deneme >= 1) { // İLK HATADA 5 GÜN BAN!
+                const banSuresi = new Date().getTime() + (5 * 24 * 60 * 60 * 1000);
+                localStorage.setItem('boomer_ban', banSuresi);
+                alert("KÜFÜR TESPİT EDİLDİ! 5 GÜN BANLANDIN.");
+                location.reload(); 
+            }
+        } else {
+            // HER ŞEY TEMİZSE OYUNU BAŞLAT
+            alert("Hoş geldin " + isim.toUpperCase() + "! Cihaz taranıyor, maça aktarılıyorsun...");
+            // Buradan sonra oyunun haritasına veya ana menüsüne yönlendirebilirsin
+            document.getElementById('giris-ekrani').innerHTML = "<h1>YÜKLENİYOR...</h1>";
+        }
+    }
+</script>
+
+</body>
+</html>
